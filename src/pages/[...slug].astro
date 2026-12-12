@@ -1,0 +1,21 @@
+---
+// Every page except the first home page: listings (paginated) and posts, from src/lib/routes.ts.
+import ListingView from '~/components/ListingView.astro';
+import PostView from '~/components/PostView.astro';
+import { siteData } from '~/lib/data.ts';
+import { type Route, routeSegments } from '~/lib/routes.ts';
+
+export function getStaticPaths() {
+  const { routes } = siteData();
+  return routes
+    .filter((route) => !(route.kind === 'home' && route.page === 1))
+    .map((route) => ({ params: { slug: routeSegments(route).join('/') }, props: { route } }));
+}
+
+const { route } = Astro.props as { route: Route };
+const { posts, bySlug, slugs } = siteData();
+const post = route.kind === 'post' ? bySlug.get(route.slug) : undefined;
+---
+{route.kind === 'post' && post
+  ? <PostView post={post} all={posts} slugs={slugs} />
+  : route.kind !== 'post' && <ListingView route={route} posts={posts} />}

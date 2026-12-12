@@ -1,0 +1,135 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { pillarContext, relatedPosts } from '~/lib/listing.ts';
+import { renderPost } from '~/lib/mdx.tsx';
+import { type Post, readingMinutes } from '~/lib/posts.ts';
+import { rootCrumbs } from '~/lib/seo.ts';
+import { absoluteUrl, formatDate, SITE, withBase } from '~/lib/site.ts';
+import { findCategory, findSubcategory } from '~/lib/taxonomy.ts';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  post: Post;
+  all: readonly Post[];
+  slugs: ReadonlySet<string>;
+}
+const { post, all, slugs } = Astro.props;
+const fm = post.frontmatter;
+const { html, toc, faq } = await renderPost(post, slugs);
+const category = findCategory(fm.category);
+const sub = findSubcategory(fm.category, fm.subcategory);
+const crumbs = [
+  ...rootCrumbs(),
+  ...(category ? [{ title: category.title, href: `/${category.slug}/` }] : []),
+  ...(category && sub ? [{ title: sub.title, href: `/${category.slug}/${sub.slug}/` }] : []),
+  { title: fm.title, href: `/${fm.slug}/` },
+];
+const related = relatedPosts(post, all, 4);
+const { pillar, supporting } = pillarContext(post, all);
+const url = absoluteUrl(`/${fm.slug}/`);
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: fm.title,
+    description: fm.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: fm.published,
+    dateModified: fm.updated,
+    author: { '@type': 'Person', name: fm.author },
+    publisher: { '@type': 'Organization', name: 'Oriz' },
+  },
+];
+if (faq.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  });
+}
+const tocItems = toc.filter((item) => item.depth === 2 || toc.length <= 30);
+const sideToc = toc.filter((item) => item.depth === 2).map((item) => ({ id: item.id, label: item.title }));
+const hostOf = (u: string) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, '');
+  } catch {
+    return u;
+  }
+};
+---
+
+<BaseLayout title={`${fm.title} | ${SITE.name}`} description={fm.description} jsonLd={jsonLd} crumbs={crumbs} toc={sideToc} category={fm.category}>
+  <div class="px-4 py-6 sm:px-6 lg:px-0">
+    <article data-pagefind-body>
+      <header class="grid gap-3">
+        <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {fm.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Full guide</span>}
+          {category && sub && <a href={withBase(`/${category.slug}/${sub.slug}/`)} class="hover:underline">{category.title} / {sub.title}</a>}
+        </p>
+        <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{fm.title}</h1>
+        <p class="text-lg text-muted-foreground">{fm.description}</p>
+        <p class="text-sm text-muted-foreground" data-pagefind-ignore="all">
+          By {fm.author} · Updated <time datetime={fm.updated}>{formatDate(fm.updated)}</time> · Facts last checked <time datetime={fm.lastChecked}>{formatDate(fm.lastChecked)}</time> · {readingMinutes(post.body)} min read
+        </p>
+      </header>
+
+      <section aria-labelledby="tldr" class="mt-6 max-w-3xl rounded-xl border-l-4 border-primary bg-muted/60 p-4">
+        <h2 id="tldr" class="text-sm font-semibold uppercase tracking-wide">In short</h2>
+        <p class="mt-2 leading-relaxed">{fm.tldr}</p>
+      </section>
+
+      {tocItems.length > 0 && (
+        <details class="mt-6 max-w-3xl rounded-xl border p-4 lg:hidden" data-pagefind-ignore="all">
+          <summary class="cursor-pointer font-semibold">Table of contents</summary>
+          <ol class="mt-3 grid gap-1.5 text-sm">
+            {tocItems.map((item) => <li class={item.depth === 3 ? 'pl-4' : ''}><a href={`#${item.id}`} class="text-muted-foreground hover:text-foreground hover:underline">{item.title}</a></li>)}
+          </ol>
+        </details>
+      )}
+
+      <div class="post-body mt-8" set:html={html} />
+
+      <section aria-labelledby="sources" class="mt-12 max-w-3xl rounded-xl border p-4" data-pagefind-ignore="all">
+        <h2 id="sources" class="font-semibold">Sources</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Checked on {formatDate(fm.lastChecked)}. Rules and prices change, so confirm on the official page before you act.</p>
+        <ol class="mt-3 grid list-decimal gap-1 pl-5 text-sm">
+          {fm.sources.map((source) => <li><a href={source} rel="noopener noreferrer" class="break-all underline underline-offset-2">{hostOf(source)}</a></li>)}
+        </ol>
+      </section>
+    </article>
+
+    <div data-pagefind-ignore="all" class="mt-10 grid gap-8">
+      {pillar && (
+        <p class="max-w-3xl rounded-xl border p-4">
+          This guide is part of the full guide <a href={withBase(`/${pillar.frontmatter.slug}/`)} class="font-medium underline underline-offset-2">{pillar.frontmatter.title}</a>.
+        </p>
+      )}
+      {supporting.length > 0 && (
+        <section aria-labelledby="in-this-guide" class="grid gap-3">
+          <h2 id="in-this-guide" class="text-xl font-semibold">More guides on {category?.title.toLowerCase()}</h2>
+          <ul class="grid list-disc gap-1 pl-5">
+            {supporting.map((p) => <li><a href={withBase(`/${p.frontmatter.slug}/`)} class="underline underline-offset-2">{p.frontmatter.title}</a></li>)}
+          </ul>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section aria-labelledby="related" class="grid gap-4">
+          <h2 id="related" class="text-xl font-semibold">Related guides</h2>
+          <ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+            {related.map((p) => <PostCard post={p} />)}
+          </ul>
+        </section>
+      )}
+      <p class="text-sm text-muted-foreground">{SITE.name} explains rules and costs in plain words. It is general information, not legal, tax or financial advice.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '~/scripts/islands.ts';
+</script>

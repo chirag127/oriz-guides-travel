@@ -1,0 +1,149 @@
+---
+import { inCategory, inSubcategory, PAGE_SIZE, pageSlice } from '~/lib/listing.ts';
+import type { Post } from '~/lib/posts.ts';
+import type { Route } from '~/lib/routes.ts';
+import { type Crumb, rootCrumbs } from '~/lib/seo.ts';
+import { SITE, withBase } from '~/lib/site.ts';
+import { CATEGORIES, findCategory, findSubcategory } from '~/lib/taxonomy.ts';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  route: Exclude<Route, { kind: 'post' }>;
+  posts: Post[];
+}
+const { route, posts } = Astro.props;
+
+let crumbs: Crumb[] = rootCrumbs();
+let title = 'Latest travel guides';
+let description: string = SITE.description;
+let base = '/';
+let items = posts;
+let chips: { href: string; label: string; count: number }[] = [];
+let categorySlug = '';
+let pageTitle = '';
+let noindex = false;
+
+if (route.kind === 'category' || route.kind === 'subcategory') {
+  const category = findCategory(route.category);
+  if (!category) throw new Error(`Unknown category ${route.category}`);
+  categorySlug = category.slug;
+  crumbs = [...crumbs, { title: category.title, href: `/${category.slug}/` }];
+  title = category.title;
+  description = category.description;
+  base = `/${category.slug}/`;
+  items = inCategory(posts, category.slug);
+  pageTitle = `${category.title} guides`;
+  noindex = items.length === 0;
+  chips = category.subcategories
+    .map((sub) => ({
+      href: withBase(`/${category.slug}/${sub.slug}/`),
+      label: sub.title,
+      count: inSubcategory(posts, category.slug, sub.slug).length,
+    }))
+    .filter((chip) => chip.count > 0);
+  if (route.kind === 'subcategory') {
+    const sub = findSubcategory(route.category, route.subcategory);
+    if (!sub) throw new Error(`Unknown subcategory ${route.subcategory}`);
+    crumbs = [...crumbs, { title: sub.title, href: `/${category.slug}/${sub.slug}/` }];
+    title = sub.title;
+    description = `${sub.title} guides in ${category.title.toLowerCase()}.`;
+    base = `/${category.slug}/${sub.slug}/`;
+    items = inSubcategory(posts, category.slug, sub.slug);
+    pageTitle = `${sub.title}: ${category.title} guides`;
+    description = `${sub.title} guides in ${category.title.toLowerCase()}: ${category.description}`;
+    noindex = items.length === 0;
+    chips = [];
+  }
+} else {
+  pageTitle = 'Latest travel guides';
+}
+if (route.page > 1) crumbs = [...crumbs, { title: `Page ${route.page}`, href: `${base}page/${route.page}/` }];
+const suffix = route.page > 1 ? `, page ${route.page}` : '';
+const shown = pageSlice(items, route.page, PAGE_SIZE);
+const showIntro = route.kind === 'home' && route.page === 1;
+const pillars = posts.filter((p) => p.frontmatter.type === 'pillar');
+const toc = showIntro
+  ? [
+      { id: 'topics', label: 'Topics' },
+      ...(pillars.length > 0 ? [{ id: 'full-guides', label: 'Full guides' }] : []),
+      { id: 'list', label: 'Latest guides' },
+    ]
+  : [];
+---
+
+<BaseLayout
+  title={`${pageTitle}${suffix} | ${SITE.name}`}
+  description={description}
+  noindex={noindex}
+  crumbs={route.kind === 'home' ? [] : crumbs}
+  toc={toc}
+  category={categorySlug}
+>
+  <div class="px-4 py-6 sm:px-6 lg:px-0">
+    {showIntro ? (
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{SITE.name}</h1>
+        <p class="text-lg text-muted-foreground">{SITE.description}</p>
+      </div>
+    ) : (
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}{suffix}</h1>
+        <p class="text-lg text-muted-foreground">{description}</p>
+      </div>
+    )}
+
+    {showIntro && (
+      <section aria-labelledby="topics" class="mt-8">
+        <h2 id="topics" class="scroll-mt-4 text-xl font-semibold">Topics</h2>
+        <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+          {CATEGORIES.map((category) => (
+            <li>
+              <a href={withBase(`/${category.slug}/`)} class="block h-full rounded-lg border bg-card p-4 hover:bg-muted">
+                <p class="text-sm text-muted-foreground">{inCategory(posts, category.slug).length} guides</p>
+                <h3 class="mt-1 text-lg font-semibold">{category.title}</h3>
+                <p class="mt-1 text-sm text-muted-foreground">{category.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {showIntro && pillars.length > 0 && (
+      <section aria-labelledby="full-guides" class="mt-10">
+        <h2 id="full-guides" class="scroll-mt-4 text-xl font-semibold">Full guides</h2>
+        <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+          {pillars.map((post) => <PostCard post={post} />)}
+        </ul>
+      </section>
+    )}
+
+    {route.kind === 'category' && chips.length > 0 && (
+      <nav aria-label="Subtopics" class="mt-6">
+        <ul class="flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <li>
+              <a href={chip.href} class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-muted">
+                {chip.label}<span class="text-xs text-muted-foreground">{chip.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <section aria-labelledby="list" class="mt-10">
+      <h2 id="list" class:list={['scroll-mt-4 text-xl font-semibold', !showIntro && 'sr-only']}>{showIntro ? 'Latest guides' : `${items.length} guides`}</h2>
+      {shown.length === 0 ? (
+        <p class="mt-3 text-muted-foreground">No guides here yet. New guides are added every week.</p>
+      ) : (
+        <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+          {shown.map((post) => <PostCard post={post} />)}
+        </ul>
+      )}
+    </section>
+    <Pagination base={base} page={route.page} pages={route.pages} />
+  </div>
+</BaseLayout>

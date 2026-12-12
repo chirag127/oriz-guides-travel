@@ -1,0 +1,8 @@
+---
+import ListingView from '~/components/ListingView.astro';
+import { siteData } from '~/lib/data.ts';
+import { pageCount } from '~/lib/listing.ts';
+
+const { posts } = siteData();
+---
+<ListingView route={{ kind: 'home', page: 1, pages: pageCount(posts.length) }} posts={posts} />

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { GLOSSARY } from '~/lib/glossary.ts';
+import { rootCrumbs } from '~/lib/seo.ts';
+
+const terms = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term));
+const crumbs = [...rootCrumbs(), { title: 'Glossary', href: '/glossary/' }];
+---
+<BaseLayout
+  title="Travel and vehicle glossary | Oriz Travel"
+  description="Plain meanings of Indian travel and vehicle terms: FASTag, Tatkal, TDR, RC, NOC, Bharat NCAP, LRS, TCS and more."
+  crumbs={crumbs}
+>
+  <div class="px-4 py-6 sm:px-6 lg:px-0">
+    <div class="space-y-2">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Travel and vehicle glossary</h1>
+      <p class="text-lg text-muted-foreground">Short meanings of the terms used in our guides. In a guide, the first use of a term has a dotted underline: press it to see the meaning.</p>
+    </div>
+    <dl class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+      {terms.map((term) => (
+        <div id={term.id} class="scroll-mt-4 rounded-lg border bg-card p-4">
+          <dt class="font-semibold">{term.term}</dt>
+          <dd class="mt-1 text-sm text-muted-foreground">{term.definition}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</BaseLayout>

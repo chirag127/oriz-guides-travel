@@ -1,0 +1,24 @@
+---
+import type { Post } from '~/lib/posts.ts';
+import { readingMinutes } from '~/lib/posts.ts';
+import { formatDate, withBase } from '~/lib/site.ts';
+import { findCategory, findSubcategory } from '~/lib/taxonomy.ts';
+
+interface Props {
+  post: Post;
+}
+const fm = Astro.props.post.frontmatter;
+const sub = findSubcategory(fm.category, fm.subcategory);
+const q = `${fm.title} ${fm.description} ${fm.tags.join(' ')}`.toLowerCase();
+---
+<li data-q={q}>
+  <a href={withBase(`/${fm.slug}/`)} class="block h-full rounded-lg border bg-card p-4 hover:bg-muted">
+    <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {fm.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Full guide</span>}
+      <span>{findCategory(fm.category)?.title}{sub ? ` / ${sub.title}` : ''}</span>
+    </p>
+    <h3 class="mt-1 text-lg font-semibold leading-snug">{fm.title}</h3>
+    <p class="mt-1 text-sm text-muted-foreground">{fm.description}</p>
+    <p class="mt-2 text-xs text-muted-foreground">Updated <time datetime={fm.updated}>{formatDate(fm.updated)}</time> · {readingMinutes(Astro.props.post.body)} min read</p>
+  </a>
+</li>

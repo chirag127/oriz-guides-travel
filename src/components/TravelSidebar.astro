@@ -1,0 +1,65 @@
+---
+import { siteData } from '~/lib/data.ts';
+import { inSubcategory } from '~/lib/listing.ts';
+import { withBase } from '~/lib/site.ts';
+import { CATEGORIES } from '~/lib/taxonomy.ts';
+
+interface Props {
+  toc?: { id: string; label: string }[];
+  category?: string;
+}
+const { toc = [], category = '' } = Astro.props;
+const { posts } = siteData();
+const current = Astro.url.pathname;
+const groups = CATEGORIES.map((c) => ({
+  ...c,
+  subs: c.subcategories
+    .map((s) => ({ ...s, count: inSubcategory(posts, c.slug, s.slug).length }))
+    .filter((s) => s.count > 0),
+}));
+---
+<button type="button" id="travel-drawer-open" class="lg:hidden mb-4 inline-flex w-fit items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm font-medium" aria-controls="travel-side" aria-expanded="false">Topics and contents</button>
+<div id="travel-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden" aria-hidden="true"></div>
+<aside id="travel-side" aria-label="Travel navigation" class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full overflow-y-auto border-r bg-background p-4 transition-transform lg:static lg:z-auto lg:mb-6 lg:w-64 lg:shrink-0 lg:translate-x-0 lg:self-start lg:rounded-xl lg:border lg:bg-card">
+  <div class="mb-3 flex items-center justify-between lg:hidden">
+    <span class="font-semibold">Menu</span>
+    <button type="button" id="travel-drawer-close" class="rounded-md border px-3 py-1 text-sm">Close</button>
+  </div>
+  {toc.length > 0 && (
+    <nav aria-label="On this page" class="mb-5" data-pagefind-ignore="all">
+      <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">On this page</p>
+      <ul class="grid gap-1">
+        {toc.map((t) => (<li><a href={`#${t.id}`} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{t.label}</a></li>))}
+      </ul>
+    </nav>
+  )}
+  <nav aria-label="Travel topics">
+    <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground"><a href={withBase('/')} class="hover:underline">All guides</a></p>
+    {groups.map((g) => (
+      <details class="group mb-1" open={g.slug === category}>
+        <summary class="cursor-pointer rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted">{g.title}</summary>
+        <ul class="mb-2 ml-2 grid gap-0.5 border-l pl-2">
+          <li><a href={withBase(`/${g.slug}/`)} aria-current={current === withBase(`/${g.slug}/`) ? 'page' : undefined} class:list={['block rounded-md px-2 py-1 text-sm hover:bg-muted', current === withBase(`/${g.slug}/`) && 'bg-primary text-primary-foreground hover:bg-primary']}>All of {g.title.toLowerCase()}</a></li>
+          {g.subs.map((s) => {
+            const href = withBase(`/${g.slug}/${s.slug}/`);
+            return (
+              <li><a href={href} aria-current={current === href ? 'page' : undefined} class:list={['block rounded-md px-2 py-1 text-sm hover:bg-muted', current === href && 'bg-primary text-primary-foreground hover:bg-primary']}>{s.title}</a></li>
+            );
+          })}
+        </ul>
+      </details>
+    ))}
+    <p class="mt-2 px-2 text-sm"><a href={withBase('/glossary/')} class="font-medium hover:underline">Glossary</a></p>
+  </nav>
+</aside>
+<script is:inline>
+  (function () {
+    var side = document.getElementById('travel-side'), bd = document.getElementById('travel-backdrop'), o = document.getElementById('travel-drawer-open'), c = document.getElementById('travel-drawer-close')
+    if (!side || !o) return
+    function set(v) { side.classList.toggle('-translate-x-full', !v); bd.classList.toggle('hidden', !v); o.setAttribute('aria-expanded', String(v)) }
+    o.addEventListener('click', function () { set(true) })
+    c.addEventListener('click', function () { set(false) })
+    bd.addEventListener('click', function () { set(false) })
+    side.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { set(false) }) })
+  })()
+</script>

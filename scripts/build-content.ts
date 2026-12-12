@@ -2,8 +2,8 @@
 // unique/non-reserved slugs, MDX compilation, and known JSX components only.
 import { join } from 'node:path';
 import { compile } from '@mdx-js/mdx';
-import { MDX_COMPONENTS, mdxOptions } from '../lib/mdx-config.ts';
-import { readPosts } from '../lib/posts.ts';
+import { MDX_COMPONENTS, mdxOptions } from '../src/lib/mdx-config.ts';
+import { readPosts } from '../src/lib/posts.ts';
 
 const ALLOWED = new Set(MDX_COMPONENTS);
 const JSX_TAG = /<([A-Z][A-Za-z0-9]*)\b/g;

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { withBase } from '~/lib/site.ts';
+import { CATEGORIES } from '~/lib/taxonomy.ts';
+---
+<BaseLayout title="Page not found | Oriz Travel" description="This page does not exist. Pick a travel topic instead." noindex>
+  <div class="px-4 py-6 sm:px-6 lg:px-0">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Page not found</h1>
+    <p class="mt-2 text-lg text-muted-foreground">This page does not exist. Try a topic instead:</p>
+    <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+      <li><a class="font-medium hover:underline" href={withBase('/')}>Latest travel guides</a></li>
+      {CATEGORIES.map((c) => <li><a class="font-medium hover:underline" href={withBase(`/${c.slug}/`)}>{c.title}</a></li>)}
+    </ul>
+  </div>
+</BaseLayout>

@@ -7,8 +7,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const BUDGET_BYTES = 300 * 1024;
-const PREFIXES: readonly string[] = ['/blog/travel/_next/', '/_next/'];
-const out = resolve(process.cwd(), process.argv[2] ?? 'out');
+const PREFIXES: readonly string[] = ['/blog/travel/_astro/', '/_astro/'];
+const out = resolve(process.cwd(), process.argv[2] ?? 'dist');
 
 if (!existsSync(out)) {
   console.error(`Missing ${out}. Run pnpm build first.`);
@@ -43,8 +43,8 @@ function toOutPath(url: string): string | null {
   if (!path.endsWith('.js')) return null;
   const prefix = PREFIXES.find((p) => path.startsWith(p));
   if (!prefix) return null;
-  // basePath is stripped in out/, so /blog/travel/_next/... lives at out/_next/...
-  return join(out, '_next', path.slice(prefix.length));
+  // basePath is stripped in out/, so /blog/travel/_astro/... lives at out/_astro/...
+  return join(out, '_astro', path.slice(prefix.length));
 }
 
 const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"']+\.js)["']/g;

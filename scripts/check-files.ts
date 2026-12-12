@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const LIMIT = 19_000;
-const out = resolve(process.cwd(), process.argv[2] ?? 'out');
+const out = resolve(process.cwd(), process.argv[2] ?? 'dist');
 
 if (!existsSync(out)) {
   console.error(`Missing ${out}. Run pnpm build first.`);
