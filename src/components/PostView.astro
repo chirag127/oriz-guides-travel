@@ -1,4 +1,6 @@
 ---
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { pillarContext, relatedPosts } from '~/lib/listing.ts';
 import { renderPost } from '~/lib/mdx.tsx';
@@ -68,7 +70,7 @@ const hostOf = (u: string) => {
     <article data-pagefind-body>
       <header class="grid gap-3">
         <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          {fm.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Full guide</span>}
+          {fm.type === 'pillar' && <Badge>Full guide</Badge>}
           {category && sub && <a href={withBase(`/${category.slug}/${sub.slug}/`)} class="hover:underline">{category.title} / {sub.title}</a>}
         </p>
         <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{fm.title}</h1>
@@ -78,9 +80,13 @@ const hostOf = (u: string) => {
         </p>
       </header>
 
-      <section aria-labelledby="tldr" class="mt-6 max-w-3xl rounded-xl border-l-4 border-primary bg-muted/60 p-4">
-        <h2 id="tldr" class="text-sm font-semibold uppercase tracking-wide">In short</h2>
-        <p class="mt-2 leading-relaxed">{fm.tldr}</p>
+      <section aria-labelledby="tldr" class="mt-6 max-w-3xl">
+        <Card size="sm" className="border-l-4 border-primary bg-muted/60">
+          <CardContent className="gap-0">
+            <h2 id="tldr" class="text-sm font-semibold uppercase tracking-wide">In short</h2>
+            <p class="mt-2 leading-relaxed">{fm.tldr}</p>
+          </CardContent>
+        </Card>
       </section>
 
       {tocItems.length > 0 && (
@@ -94,20 +100,26 @@ const hostOf = (u: string) => {
 
       <div class="post-body mt-8" set:html={html} />
 
-      <section aria-labelledby="sources" class="mt-12 max-w-3xl rounded-xl border p-4" data-pagefind-ignore="all">
-        <h2 id="sources" class="font-semibold">Sources</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Checked on {formatDate(fm.lastChecked)}. Rules and prices change, so confirm on the official page before you act.</p>
-        <ol class="mt-3 grid list-decimal gap-1 pl-5 text-sm">
-          {fm.sources.map((source) => <li><a href={source} rel="noopener noreferrer" class="break-all underline underline-offset-2">{hostOf(source)}</a></li>)}
-        </ol>
+      <section aria-labelledby="sources" class="mt-12 max-w-3xl" data-pagefind-ignore="all">
+        <Card size="sm">
+          <CardContent className="gap-0">
+            <h2 id="sources" class="font-semibold">Sources</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Checked on {formatDate(fm.lastChecked)}. Rules and prices change, so confirm on the official page before you act.</p>
+            <ol class="mt-3 grid list-decimal gap-1 pl-5 text-sm">
+              {fm.sources.map((source) => <li><a href={source} rel="noopener noreferrer" class="break-all underline underline-offset-2">{hostOf(source)}</a></li>)}
+            </ol>
+          </CardContent>
+        </Card>
       </section>
     </article>
 
     <div data-pagefind-ignore="all" class="mt-10 grid gap-8">
       {pillar && (
-        <p class="max-w-3xl rounded-xl border p-4">
-          This guide is part of the full guide <a href={withBase(`/${pillar.frontmatter.slug}/`)} class="font-medium underline underline-offset-2">{pillar.frontmatter.title}</a>.
-        </p>
+        <Card size="sm" className="max-w-3xl">
+          <CardContent className="gap-0">
+            <p>This guide is part of the full guide <a href={withBase(`/${pillar.frontmatter.slug}/`)} class="font-medium underline underline-offset-2">{pillar.frontmatter.title}</a>.</p>
+          </CardContent>
+        </Card>
       )}
       {supporting.length > 0 && (
         <section aria-labelledby="in-this-guide" class="grid gap-3">

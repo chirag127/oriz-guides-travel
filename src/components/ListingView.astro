@@ -1,4 +1,7 @@
 ---
+import { badgeVariants } from '@chirag127/oriz-shell/ui/badge';
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
+import { cn } from '@chirag127/oriz-shell';
 import { inCategory, inSubcategory, PAGE_SIZE, pageSlice } from '~/lib/listing.ts';
 import type { Post } from '~/lib/posts.ts';
 import type { Route } from '~/lib/routes.ts';
@@ -100,10 +103,14 @@ const toc = showIntro
         <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {CATEGORIES.map((category) => (
             <li>
-              <a href={withBase(`/${category.slug}/`)} class="block h-full rounded-lg border bg-card p-4 hover:bg-muted">
-                <p class="text-sm text-muted-foreground">{inCategory(posts, category.slug).length} guides</p>
-                <h3 class="mt-1 text-lg font-semibold">{category.title}</h3>
-                <p class="mt-1 text-sm text-muted-foreground">{category.description}</p>
+              <a href={withBase(`/${category.slug}/`)} class="block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                <Card size="sm" className="h-full transition-colors hover:bg-muted">
+                  <CardContent className="gap-0">
+                    <p class="text-sm text-muted-foreground">{inCategory(posts, category.slug).length} guides</p>
+                    <h3 class="mt-1 text-lg font-semibold">{category.title}</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">{category.description}</p>
+                  </CardContent>
+                </Card>
               </a>
             </li>
           ))}
@@ -125,7 +132,7 @@ const toc = showIntro
         <ul class="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li>
-              <a href={chip.href} class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-muted">
+              <a href={chip.href} class={cn(badgeVariants({ variant: 'outline' }), 'h-7 px-3 text-sm')}>
                 {chip.label}<span class="text-xs text-muted-foreground">{chip.count}</span>
               </a>
             </li>
