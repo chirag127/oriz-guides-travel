@@ -1,12 +1,14 @@
 ---
 import '~/styles/global.css';
-import Base from '@chirag127/oriz-shell/BaseLayout.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
+import GuideLayout from '@chirag127/oriz-shell/GuideLayout.astro';
 import { withBase } from '~/lib/format';
 import { CATEGORIES, HUB } from '~/lib/taxonomy';
 
 interface Props {
+  summary?: string;
+  checklist?: readonly string[];
+  sources?: readonly (string | { label: string; href: string })[];
+  related?: readonly { title: string; href: string; description?: string }[];
   title?: string;
   description?: string;
   noindex?: boolean;
@@ -23,10 +25,32 @@ const more = [
   { label: 'All Oriz blogs', href: `${HUB.origin}/blog/` },
   { label: 'Source code (MIT)', href: HUB.repoUrl },
 ];
+const guide = {
+  summary: Astro.props.summary,
+  checklist: Astro.props.checklist,
+  sources: Astro.props.sources,
+  related: Astro.props.related,
+};
 ---
-<Base title={title} description={description} siteName={HUB.name} siteUrl={HUB.url} jsonLd={ld} noindex={noindex}>
-  <Header slot="header" name="Oriz Leisure" homeHref={withBase('/')} badge="LEI" section="Leisure" nav={nav} />
+<GuideLayout
+  title={title}
+  description={description}
+  siteName={HUB.name}
+  siteUrl={HUB.url}
+  jsonLd={ld}
+  noindex={noindex}
+  name="Oriz Leisure"
+  homeHref={withBase('/')}
+  badge="LEI"
+  section="Leisure"
+  nav={nav}
+  blurb={HUB.tagline}
+  sectionTitle="Leisure"
+  links={cats}
+  more={more}
+  credit="Evergreen, non-sponsored guides."
+  {...guide}
+>
   <link slot="head" rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
   <slot />
-  <Footer slot="footer" name={HUB.name} blurb={HUB.tagline} sectionTitle="Leisure" links={cats} more={more} credit="Evergreen, non-sponsored guides." />
-</Base>
+</GuideLayout>

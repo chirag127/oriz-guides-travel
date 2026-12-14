@@ -1,15 +1,17 @@
 ---
 import '~/styles/global.css';
-import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import GuideLayout from '@chirag127/oriz-shell/GuideLayout.astro';
 import Breadcrumbs from '@chirag127/oriz-shell/Breadcrumbs.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
 import TravelSidebar from '~/components/TravelSidebar.astro';
 import { type Crumb, crumbsToNav } from '~/lib/seo.ts';
 import { absoluteUrl, SITE, SITE_URL, withBase } from '~/lib/site.ts';
 import { CATEGORIES } from '~/lib/taxonomy.ts';
 
 interface Props {
+  summary?: string;
+  checklist?: readonly string[];
+  sources?: readonly (string | { label: string; href: string })[];
+  related?: readonly { title: string; href: string; description?: string }[];
   title: string;
   description: string;
   noindex?: boolean;
@@ -47,11 +49,34 @@ const breadcrumbLd =
         },
       ]
     : [];
+const guide = {
+  summary: Astro.props.summary,
+  checklist: Astro.props.checklist,
+  sources: Astro.props.sources,
+  related: Astro.props.related,
+};
 ---
 
-<Base title={title} description={description} siteName={SITE.name} siteUrl={SITE_URL} jsonLd={[...breadcrumbLd, ...jsonLd]} noindex={noindex}>
+<GuideLayout
+  title={title}
+  description={description}
+  siteName={SITE.name}
+  siteUrl={SITE_URL}
+  jsonLd={[...breadcrumbLd, ...jsonLd]}
+  noindex={noindex}
+  name={SITE.name}
+  homeHref={withBase('/')}
+  section="Travel"
+  nav={nav}
+  menu={topics}
+  blurb={SITE.description}
+  sectionTitle="Topics"
+  links={topics}
+  more={more}
+  credit="General information only; check official sources before you travel or buy."
+  {...guide}
+>
   <link slot="head" rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
-  <Header slot="header" name={SITE.name} homeHref={withBase('/')} section="Travel" nav={nav} tools={topics} />
   <div class="flex w-full flex-col lg:flex-row lg:gap-8">
     <TravelSidebar toc={toc} category={category} />
     <article class="min-w-0 flex-1">
@@ -59,5 +84,4 @@ const breadcrumbLd =
       <slot />
     </article>
   </div>
-  <Footer slot="footer" name={SITE.name} blurb={SITE.description} sectionTitle="Topics" links={topics} more={more} credit="General information only; check official sources before you travel or buy." />
-</Base>
+</GuideLayout>
