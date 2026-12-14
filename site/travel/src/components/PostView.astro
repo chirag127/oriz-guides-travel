@@ -3,12 +3,12 @@ import { Badge } from '@chirag127/oriz-shell/ui/badge';
 import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { pillarContext, relatedPosts } from '~/lib/listing.ts';
+import { extractChecklist } from '~/lib/checklist.ts';
 import { renderPost } from '~/lib/mdx.tsx';
 import { type Post, readingMinutes } from '~/lib/posts.ts';
 import { rootCrumbs } from '~/lib/seo.ts';
 import { absoluteUrl, formatDate, SITE, withBase } from '~/lib/site.ts';
 import { findCategory, findSubcategory } from '~/lib/taxonomy.ts';
-import PostCard from './PostCard.astro';
 
 interface Props {
   post: Post;
@@ -26,7 +26,8 @@ const crumbs = [
   ...(category && sub ? [{ title: sub.title, href: `/${category.slug}/${sub.slug}/` }] : []),
   { title: fm.title, href: `/${fm.slug}/` },
 ];
-const related = relatedPosts(post, all, 4);
+const related = relatedPosts(post, all, 4).map((p) => ({ title: p.frontmatter.title, href: withBase(`/${p.frontmatter.slug}/`), description: p.frontmatter.description }));
+const checklist = extractChecklist(post.body);
 const { pillar, supporting } = pillarContext(post, all);
 const url = absoluteUrl(`/${fm.slug}/`);
 const jsonLd: Record<string, unknown>[] = [
@@ -56,16 +57,9 @@ if (faq.length > 0) {
 }
 const tocItems = toc.filter((item) => item.depth === 2 || toc.length <= 30);
 const sideToc = toc.filter((item) => item.depth === 2).map((item) => ({ id: item.id, label: item.title }));
-const hostOf = (u: string) => {
-  try {
-    return new URL(u).hostname.replace(/^www\./, '');
-  } catch {
-    return u;
-  }
-};
 ---
 
-<BaseLayout title={`${fm.title} | ${SITE.name}`} description={fm.description} jsonLd={jsonLd} crumbs={crumbs} toc={sideToc} category={fm.category}>
+<BaseLayout title={`${fm.title} | ${SITE.name}`} description={fm.description} jsonLd={jsonLd} crumbs={crumbs} toc={sideToc} category={fm.category} summary={fm.tldr} checklist={checklist} sources={fm.sources} related={related}>
   <div class="px-4 py-6 sm:px-6 lg:px-0">
     <article data-pagefind-body>
       <header class="grid gap-3">
@@ -80,15 +74,6 @@ const hostOf = (u: string) => {
         </p>
       </header>
 
-      <section aria-labelledby="tldr" class="mt-6 max-w-3xl">
-        <Card size="sm" className="border-l-4 border-primary bg-muted/60">
-          <CardContent className="gap-0">
-            <h2 id="tldr" class="text-sm font-semibold uppercase tracking-wide">In short</h2>
-            <p class="mt-2 leading-relaxed">{fm.tldr}</p>
-          </CardContent>
-        </Card>
-      </section>
-
       {tocItems.length > 0 && (
         <details class="mt-6 max-w-3xl rounded-xl border p-4 lg:hidden" data-pagefind-ignore="all">
           <summary class="cursor-pointer font-semibold">Table of contents</summary>
@@ -99,18 +84,6 @@ const hostOf = (u: string) => {
       )}
 
       <div class="post-body mt-8" set:html={html} />
-
-      <section aria-labelledby="sources" class="mt-12 max-w-3xl" data-pagefind-ignore="all">
-        <Card size="sm">
-          <CardContent className="gap-0">
-            <h2 id="sources" class="font-semibold">Sources</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Checked on {formatDate(fm.lastChecked)}. Rules and prices change, so confirm on the official page before you act.</p>
-            <ol class="mt-3 grid list-decimal gap-1 pl-5 text-sm">
-              {fm.sources.map((source) => <li><a href={source} rel="noopener noreferrer" class="break-all underline underline-offset-2">{hostOf(source)}</a></li>)}
-            </ol>
-          </CardContent>
-        </Card>
-      </section>
     </article>
 
     <div data-pagefind-ignore="all" class="mt-10 grid gap-8">
@@ -126,14 +99,6 @@ const hostOf = (u: string) => {
           <h2 id="in-this-guide" class="text-xl font-semibold">More guides on {category?.title.toLowerCase()}</h2>
           <ul class="grid list-disc gap-1 pl-5">
             {supporting.map((p) => <li><a href={withBase(`/${p.frontmatter.slug}/`)} class="underline underline-offset-2">{p.frontmatter.title}</a></li>)}
-          </ul>
-        </section>
-      )}
-      {related.length > 0 && (
-        <section aria-labelledby="related" class="grid gap-4">
-          <h2 id="related" class="text-xl font-semibold">Related guides</h2>
-          <ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
-            {related.map((p) => <PostCard post={p} />)}
           </ul>
         </section>
       )}
