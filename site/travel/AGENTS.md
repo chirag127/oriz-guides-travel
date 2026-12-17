@@ -14,7 +14,7 @@ Static Astro 7 blog hub served at `https://oriz.in/blog/travel/` from its own as
 
 - Astro 7 (`output: 'static'`, `trailingSlash: 'always'`, `base: '/blog/travel'`), React 19 islands only for charts.
 - Look copied from `oriz-finance`: full width, left sidebar, rounded auto-fit card grid, shared `@chirag127/oriz-shell` header ("Oriz Travel"), 18px base text, header not sticky on desktop.
-- `@chirag127/oriz-design` and `@chirag127/oriz-shell` come from `../oriz-kit/packages/*` via `file:` links. Do not edit oriz-kit from this repo.
+- `@chirag127/oriz-design` and `@chirag127/oriz-shell` come from `../../../../../../../oriz-misc/subs/oriz-kit/packages/*` via `file:` links. Do not edit oriz-kit from this repo.
 - Build runs `scripts/build-content.ts`, `astro build`, then Pagefind (`pagefind --site dist --output-subdir pagefind`).
 - MDX compiled at build time (`@mdx-js/mdx`, `fumadocs-core/mdx-plugins` for GFM and Mermaid, custom remark plugins for TOC, FAQ JSON-LD and glossary popovers) and rendered to static HTML in `src/lib/mdx.tsx`. No MDX runtime ships to the browser.
 - Charts (`recharts`) and diagrams (`mermaid`) load on demand from `src/scripts/islands.ts` when near the viewport.

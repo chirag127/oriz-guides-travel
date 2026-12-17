@@ -9,7 +9,7 @@ Leisure blog hub for oriz.in (`/blog/leisure/`). Astro 7 static site, oriz-shell
   umbrella `chirag127/oriz-guides`. The umbrella sits inside the top umbrella `chirag127/oriz-root` (home site;
   submodules `apps/`, `guides/`, `kit/`).
 - Workspace path: `C:/ws/repos/own/public/oriz-in/guides/hubs/oriz-blog-leisure`. The kit is at
-  `C:/ws/repos/own/public/oriz-in/kit`, which is `../../../kit` from this folder.
+  `C:/ws/repos/own/public/oriz-site/subs/oriz-misc/subs/oriz-kit`, which is `../../../../../../../oriz-misc/subs/oriz-kit` from this folder.
 - Commit and push here first, then bump the pointer in `oriz-guides`.
 
 ## Layout
@@ -19,7 +19,7 @@ Leisure blog hub for oriz.in (`/blog/leisure/`). Astro 7 static site, oriz-shell
 - `components/`: kit shell wrapper, views, MDX components (Callout, Chart, Mermaid, ToolLink).
 - `app/[...path]/page.tsx`: flat posts `/<slug>/`, category and subcategory listings, `/page/N/` pagination.
 - `scripts/`: postbuild (RSC flatten), check-budget (copied from oriz-kit), check-files, serve-out.
-- `vendor/`: kit tarballs (`file:` dependencies). Refresh from `../../../kit/.tarballs/` (the oriz-kit repo).
+- `vendor/`: kit tarballs (`file:` dependencies). Refresh from `../../../../../../../oriz-misc/subs/oriz-kit/.tarballs/` (the oriz-kit repo).
 
 ## Commands
 
