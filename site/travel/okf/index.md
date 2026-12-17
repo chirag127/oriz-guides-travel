@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz Travel blog knowledge
 description: Content layout, frontmatter contract, migration record and decisions for the travel hub (oriz.in/blog/travel/).
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz Travel blog knowledge

@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: oriz-blog-leisure knowledge
 description: Durable notes for the leisure blog hub (entertainment, hobbies and arts) served at oriz.in/blog/leisure/.
-license: MIT
+license: "AGPL-3.0-or-later"
 ---
 
 # oriz-blog-leisure

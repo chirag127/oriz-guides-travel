@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Oriz Travel blog hub (oriz.in/blog/travel/): travel, vehicles, driving and things to do. India first.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
     "node": ">=22.14.0"
